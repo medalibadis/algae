@@ -1,5 +1,5 @@
 from http.server import BaseHTTPRequestHandler
-import pandas as pd
+
 import numpy as np
 import joblib
 import json
@@ -29,11 +29,13 @@ def load_model():
             raise Exception(f"Failed to load model: {str(e)}")
     return model
 
+
 def calculate_derived_features(input_data):
     """
-    Calculate derived features from raw input data.
+    Calculate derived features from raw input data using standard Python/NumPy.
     """
-    df = pd.DataFrame([input_data])
+    # Create a working copy of the dictionary
+    data = input_data.copy()
     
     # Ensure all required raw fields are present
     required_raw = ['latitude', 'longitude', 'sea_surface_temp_c', 'surface_par',
@@ -41,24 +43,30 @@ def calculate_derived_features(input_data):
                     'sampling_depth_m', 'satellite_chlorophyll', 'satellite_sst']
     
     for col in required_raw:
-        if col not in df.columns:
-            df[col] = 0.0
+        if col not in data:
+            data[col] = 0.0
             
     # Calculate temporal features
     now = datetime.now()
     day_of_year = now.timetuple().tm_yday
     month = now.month
     
-    df['sin_doy'] = np.sin(2 * np.pi * day_of_year / 365)
-    df['cos_doy'] = np.cos(2 * np.pi * day_of_year / 365)
-    df['sin_month'] = np.sin(2 * np.pi * month / 12)
-    df['cos_month'] = np.cos(2 * np.pi * month / 12)
+    data['sin_doy'] = np.sin(2 * np.pi * day_of_year / 365)
+    data['cos_doy'] = np.cos(2 * np.pi * day_of_year / 365)
+    data['sin_month'] = np.sin(2 * np.pi * month / 12)
+    data['cos_month'] = np.cos(2 * np.pi * month / 12)
     
     # Interaction features
-    df['temp_par_interaction'] = df['sea_surface_temp_c'] * df['surface_par']
-    df['abs_latitude'] = np.abs(df['latitude'])
+    data['temp_par_interaction'] = data['sea_surface_temp_c'] * data['surface_par']
+    data['abs_latitude'] = np.abs(data['latitude'])
     
-    return df[FEATURE_COLS]
+    # Construct feature vector in the strict order required by the model
+    feature_vector = []
+    for col in FEATURE_COLS:
+        feature_vector.append(data.get(col, 0.0))
+        
+    # Return as 2D numpy array (1 sample, n features)
+    return np.array([feature_vector])
 
 class handler(BaseHTTPRequestHandler):
     def do_POST(self):
@@ -73,23 +81,23 @@ class handler(BaseHTTPRequestHandler):
             
             # Prepare input with defaults
             processed_input = {
-                'latitude': input_data.get('latitude', 16.0),
-                'longitude': input_data.get('longitude', 73.33),
-                'sea_surface_temp_c': input_data.get('sea_surface_temp_c', 28.0),
-                'surface_par': input_data.get('surface_par', 45.0),
-                'day_length_hours': input_data.get('day_length_hours', 12.0),
-                'distance_from_coast_km': input_data.get('distance_from_coast_km', 15.0),
-                'euphotic_zone_depth_m': input_data.get('euphotic_zone_depth_m', 50.0),
-                'sampling_depth_m': input_data.get('sampling_depth_m', 5.0),
-                'satellite_chlorophyll': input_data.get('satellite_chlorophyll', 1.8),
-                'satellite_sst': input_data.get('satellite_sst', 27.5)
+                'latitude': float(input_data.get('latitude', 16.0)),
+                'longitude': float(input_data.get('longitude', 73.33)),
+                'sea_surface_temp_c': float(input_data.get('sea_surface_temp_c', 28.0)),
+                'surface_par': float(input_data.get('surface_par', 45.0)),
+                'day_length_hours': float(input_data.get('day_length_hours', 12.0)),
+                'distance_from_coast_km': float(input_data.get('distance_from_coast_km', 15.0)),
+                'euphotic_zone_depth_m': float(input_data.get('euphotic_zone_depth_m', 50.0)),
+                'sampling_depth_m': float(input_data.get('sampling_depth_m', 5.0)),
+                'satellite_chlorophyll': float(input_data.get('satellite_chlorophyll', 1.8)),
+                'satellite_sst': float(input_data.get('satellite_sst', 27.5))
             }
             
-            # Prepare features
-            features_df = calculate_derived_features(processed_input)
+            # Prepare features (returns numpy array)
+            features_array = calculate_derived_features(processed_input)
             
             # Make prediction
-            prediction = float(model.predict(features_df)[0])
+            prediction = float(model.predict(features_array)[0])
             
             # Return result
             result = {
