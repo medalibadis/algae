@@ -43,12 +43,6 @@ export default function Home() {
                 {item}
               </Link>
             ))}
-            <Link
-              href="/admin/login"
-              className="px-5 py-2 text-sm font-medium text-emerald-400 border border-emerald-500/30 rounded-full hover:bg-emerald-500/10 transition-all"
-            >
-              Admin
-            </Link>
           </nav>
         </header>
 
@@ -97,9 +91,8 @@ export default function Home() {
           </div>
         </main>
 
-        {/* Footer info */}
+        {/* Footer info - Empty/Removed */}
         <footer className="w-full py-8 text-center text-slate-500 text-sm animate-in fade-in duration-1000 delay-500">
-          <p>© 2024 AlgaeLoc. Empowering the Bio-Revolution.</p>
         </footer>
       </div>
 
