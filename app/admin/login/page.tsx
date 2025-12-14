@@ -29,8 +29,7 @@ export default function AdminLogin() {
         <div className="bg-white rounded-lg shadow-xl p-8 border border-gray-100">
           {/* Logo */}
           <div className="flex items-center justify-center gap-2 mb-8">
-            <Leaf className="w-8 h-8 text-emerald-600" />
-            <span className="text-3xl font-light text-gray-800">Algae</span>
+            <span className="text-3xl font-light text-gray-800">AlgaeLoc.</span>
           </div>
 
           <h1 className="text-2xl font-light text-gray-800 text-center mb-2">Admin Portal</h1>
