@@ -2,7 +2,12 @@
     "builds": [
         {
             "src": "api/**/*.py",
-            "use": "@vercel/python"
+            "use": "@vercel/python",
+            "config": {
+                "includeFiles": [
+                    "api/best_algae_model.pkl"
+                ]
+            }
         },
         {
             "src": "package.json",

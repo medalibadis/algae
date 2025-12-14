@@ -22,8 +22,8 @@ def load_model():
     global model
     if model is None:
         try:
-            # In Vercel, the model file should be in the root directory
-            model_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'best_algae_model.pkl')
+            # Model file is co-located in the api directory
+            model_path = os.path.join(os.path.dirname(__file__), 'best_algae_model.pkl')
             model = joblib.load(model_path)
         except Exception as e:
             raise Exception(f"Failed to load model: {str(e)}")
