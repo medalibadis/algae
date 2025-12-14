@@ -114,7 +114,7 @@ export default function AdminDashboard() {
     setPredictionResult(null)
 
     try {
-      const response = await fetch('/api/predict-yield', {
+      const response = await fetch('/api/predict', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(selectedLocation)
@@ -393,8 +393,8 @@ export default function AdminDashboard() {
                     <Card
                       key={submission.id}
                       className={`relative overflow-hidden transition-all duration-300 hover:shadow-xl ${submission.isNew
-                          ? 'bg-gradient-to-br from-emerald-50 via-white to-teal-50 border-2 border-emerald-200'
-                          : 'bg-white border border-gray-200 hover:border-emerald-300'
+                        ? 'bg-gradient-to-br from-emerald-50 via-white to-teal-50 border-2 border-emerald-200'
+                        : 'bg-white border border-gray-200 hover:border-emerald-300'
                         }`}
                     >
                       {/* New Badge Ribbon */}
@@ -412,8 +412,8 @@ export default function AdminDashboard() {
                           <div className="flex items-start gap-4 flex-1">
                             {/* Avatar */}
                             <div className={`w-14 h-14 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-md ${submission.type === 'investor'
-                                ? 'bg-gradient-to-br from-blue-500 to-blue-600'
-                                : 'bg-gradient-to-br from-amber-500 to-orange-600'
+                              ? 'bg-gradient-to-br from-blue-500 to-blue-600'
+                              : 'bg-gradient-to-br from-amber-500 to-orange-600'
                               }`}>
                               {submission.data.firstname[0]}{submission.data.lastname[0]}
                             </div>
@@ -425,8 +425,8 @@ export default function AdminDashboard() {
                                   {submission.data.firstname} {submission.data.lastname}
                                 </h3>
                                 <span className={`px-3 py-1 rounded-full text-xs font-semibold shadow-sm ${submission.type === 'investor'
-                                    ? 'bg-gradient-to-r from-blue-100 to-blue-200 text-blue-700 border border-blue-300'
-                                    : 'bg-gradient-to-r from-amber-100 to-orange-200 text-amber-700 border border-amber-300'
+                                  ? 'bg-gradient-to-r from-blue-100 to-blue-200 text-blue-700 border border-blue-300'
+                                  : 'bg-gradient-to-r from-amber-100 to-orange-200 text-amber-700 border border-amber-300'
                                   }`}>
                                   {submission.type.toUpperCase()}
                                 </span>
